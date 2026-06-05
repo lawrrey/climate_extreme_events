@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction Result</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .result-box {
+            text-align: center;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+        
+        .result-box.extreme {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+        }
+        
+        .result-box.normal {
+            background: linear-gradient(135deg, #a8e063 0%, #56ab2f 100%);
+            color: white;
+        }
+        
+        .result-box.error {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        
+        .icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+        
+        .message {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        
+        .confidence {
+            font-size: 32px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        
+        .summary {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+        
+        .summary h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .summary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .summary-item {
+            padding: 10px;
+            background: white;
+            border-radius: 10px;
+        }
+        
+        .summary-label {
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .advice {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .button {
+            display: inline-block;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            margin-top: 20px;
+            transition: transform 0.2s;
+        }
+        
+        .button:hover {
+            transform: translateY(-2px);
+        }
+        
+        @media (max-width: 500px) {
+            .container {
+                padding: 20px;
+            }
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌍 Prediction Result</h1>
+        
+        <div class="result-box {{ result.event }}">
+            <div class="icon">{{ result.icon }}</div>
+            <div class="message">{{ result.message }}</div>
+            
+            {% if result.event == 'extreme' %}
+                <div class="confidence">{{ result.confidence }}</div>
+                <div>chance of extreme weather event</div>
+                <div style="margin-top: 10px; font-size: 14px;">({{ result.probability_no_event }} chance of no event)</div>
+            {% elif result.event == 'normal' %}
+                <div class="confidence">{{ result.confidence }}</div>
+                <div>chance of normal conditions</div>
+                <div style="margin-top: 10px; font-size: 14px;">({{ result.probability_event }} chance of extreme event)</div>
+            {% elif result.event == 'error' %}
+                <div class="confidence">⚠️</div>
+                <div>{{ result.error }}</div>
+            {% endif %}
+        </div>
+        
+        {% if result.summary %}
+        <div class="summary">
+            <h3>📊 Input Summary</h3>
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <div class="summary-label">Location</div>
+                    <div>{{ result.summary.location }}</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Date</div>
+                    <div>{{ result.summary.date }}</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Temperature Anomaly</div>
+                    <div>{{ result.summary.temp_anomaly }}</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Precipitation</div>
+                    <div>{{ result.summary.precipitation }}</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Humidity</div>
+                    <div>{{ result.summary.humidity }}</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Wind Speed</div>
+                    <div>{{ result.summary.wind_speed }}</div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if result.advice %}
+        <div class="advice">
+            <strong>💡 Recommendation:</strong><br>
+            {{ result.advice }}
+        </div>
+        {% endif %}
+        
+        <div style="text-align: center;">
+            <a href="/" class="button">🔙 Make Another Prediction</a>
+        </div>
+    </div>
+</body>
+</html>

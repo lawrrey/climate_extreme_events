@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <meta name="theme-color" content="#667eea">
+    <title>Extreme Weather Predictor - Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        /* Dark Mode Styles */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        body.dark-mode {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+        
+        body.dark-mode .container {
+            background: #1e1e2e;
+            color: #eee;
+        }
+        
+        body.dark-mode .info {
+            background: #2a2a3e;
+            color: #ccc;
+        }
+        
+        body.dark-mode input, 
+        body.dark-mode select {
+            background: #2a2a3e;
+            color: #eee;
+            border-color: #444;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+        }
+        
+        /* Header with Dark Mode Toggle */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        h1 {
+            text-align: left;
+            color: #333;
+            font-size: 24px;
+        }
+        
+        body.dark-mode h1 {
+            color: #eee;
+        }
+        
+        .dark-toggle {
+            background: #333;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: transform 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+        }
+        
+        /* Risk Meter */
+        .risk-meter {
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .meter-bar {
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .meter-fill {
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 15px;
+        }
+        
+        .meter-fill.low { background: linear-gradient(90deg, #4caf50, #8bc34a); }
+        .meter-fill.moderate { background: linear-gradient(90deg, #ff9800, #ffc107); }
+        .meter-fill.high { background: linear-gradient(90deg, #ff5722, #ff9800); }
+        .meter-fill.extreme { background: linear-gradient(90deg, #f44336, #d32f2f); }
+        
+        /* Result Box */
+        .result-box {
+            text-align: center;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            display: none;
+        }
+        
+        .result-box.extreme {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+            display: block;
+        }
+        
+        .result-box.normal {
+            background: linear-gradient(135deg, #a8e063 0%, #56ab2f 100%);
+            color: white;
+            display: block;
+        }
+        
+        .icon {
+            font-size: 48px;
+        }
+        
+        .message {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .confidence {
+            font-size: 28px;
+            font-weight: bold;
+        }
+        
+        /* History Section */
+        .history-section {
+            margin-top: 20px;
+            border-top: 2px solid #e0e0e0;
+            padding-top: 15px;
+        }
+        
+        .history-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .clear-btn {
+            background: #f44336;
+            padding: 5px 10px;
+            font-size: 12px;
+            margin-top: 0;
+        }
+        
+        .history-list {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .history-item {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        body.dark-mode .history-item {
+            background: #2a2a3e;
+        }
+        
+        .share-btn {
+            background: #25D366;
+            padding: 5px 10px;
+            font-size: 11px;
+            margin-top: 0;
+            width: auto;
+        }
+        
+        .delete-btn {
+            background: #f44336;
+            padding: 5px 10px;
+            font-size: 11px;
+            margin-top: 0;
+            width: auto;
+            margin-left: 5px;
+        }
+        
+        .info {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 10px;
+            margin-top: 15px;
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .advice {
+            background: rgba(255,255,255,0.2);
+            padding: 12px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-size: 13px;
+            text-align: left;
+        }
+        
+        .summary {
+            background: rgba(255,255,255,0.15);
+            padding: 10px;
+            border-radius: 10px;
+            margin-top: 10px;
+            font-size: 12px;
+            text-align: left;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .button-group button {
+            margin-top: 0;
+            flex: 1;
+        }
+        
+        @media (max-width: 500px) {
+            .row {
+                grid-template-columns: 1fr;
+            }
+            .container {
+                padding: 15px;
+            }
+            h1 {
+                font-size: 20px;
+            }
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌍 Extreme Weather Predictor</h1>
+            <button class="dark-toggle" onclick="toggleDarkMode()">🌙 Dark</button>
+        </div>
+        <div class="subtitle">AI-powered climate risk assessment | Works Offline</div>
+        
+        <form id="predictForm" onsubmit="event.preventDefault(); predict();">
+            <div class="row">
+                <div class="form-group">
+                    <label>📅 Year (2000-2025)</label>
+                    <input type="number" id="year" value="2024" min="2000" max="2025" step="1">
+                </div>
+                <div class="form-group">
+                    <label>📆 Month (1-12)</label>
+                    <input type="number" id="month" value="7" min="1" max="12" step="1">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>🌍 Region</label>
+                <select id="region">
+                    <option value="Africa">🌍 Africa</option>
+                    <option value="Asia">🌏 Asia</option>
+                    <option value="Europe">🇪🇺 Europe</option>
+                    <option value="North America">🌎 North America</option>
+                    <option value="South America">🌎 South America</option>
+                    <option value="Australia">🇦🇺 Australia</option>
+                    <option value="Antarctica">❄️ Antarctica</option>
+                </select>
+            </div>
+            
+            <div class="row">
+                <div class="form-group">
+                    <label>🌡️ Temperature Anomaly (°C)</label>
+                    <input type="number" step="0.1" id="temp" value="1.5" min="0" max="5">
+                </div>
+                <div class="form-group">
+                    <label>💧 Precipitation (mm)</label>
+                    <input type="number" step="0.1" id="precip" value="100" min="0" max="500">
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="form-group">
+                    <label>💨 Humidity (%)</label>
+                    <input type="number" step="0.1" id="humidity" value="65" min="0" max="100">
+                </div>
+                <div class="form-group">
+                    <label>🌬️ Wind Speed (km/h)</label>
+                    <input type="number" step="0.1" id="wind" value="30" min="0" max="200">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>⚠️ Risk Score (0-100)</label>
+                <input type="number" step="0.1" id="risk" value="50" min="0" max="100">
+            </div>
+            
+            <button type="submit">🔮 Predict Extreme Weather</button>
+        </form>
+        
+        <!-- Risk Meter -->
+        <div class="risk-meter" id="riskMeter" style="display: none;">
+            <label>📊 Risk Level</label>
+            <div class="meter-bar">
+                <div class="meter-fill" id="meterFill"></div>
+            </div>
+            <div id="riskLabel"></div>
+        </div>
+        
+        <div id="result" class="result-box"></div>
+        
+        <!-- Share Button -->
+        <div class="button-group" id="shareGroup" style="display: none;">
+            <button class="share-btn" onclick="shareResult()">📤 Share Result</button>
+        </div>
+        
+        <!-- History Section -->
+        <div class="history-section">
+            <div class="history-title">
+                <strong>📜 Prediction History</strong>
+                <button class="clear-btn" onclick="clearHistory()">Clear All</button>
+            </div>
+            <div id="historyList" class="history-list">
+                <div style="text-align: center; color: #999; padding: 20px;">No predictions yet</div>
+            </div>
+        </div>
+        
+        <div class="info">
+            <strong>ℹ️ Features:</strong><br>
+            • 📊 Visual risk meter<br>
+            • 📜 Save prediction history<br>
+            • 📤 Share results with friends<br>
+            • 🌙 Dark mode for night use<br>
+            • ✅ Works completely offline!
+        </div>
+    </div>
+
+    <script>
+        // Load saved history from phone storage
+        let predictionHistory = [];
+        
+        function loadHistory() {
+            const saved = localStorage.getItem('weatherHistory');
+            if (saved) {
+                predictionHistory = JSON.parse(saved);
+                displayHistory();
+            }
+        }
+        
+        function saveToHistory(predictionData) {
+            predictionHistory.unshift(predictionData);
+            if (predictionHistory.length > 20) predictionHistory.pop();
+            localStorage.setItem('weatherHistory', JSON.stringify(predictionHistory));
+            displayHistory();
+        }
+        
+        function displayHistory() {
+            const historyDiv = document.getElementById('historyList');
+            if (predictionHistory.length === 0) {
+                historyDiv.innerHTML = '<div style="text-align: center; color: #999; padding: 20px;">No predictions yet</div>';
+                return;
+            }
+            
+            historyDiv.innerHTML = predictionHistory.map((item, index) => `
+                <div class="history-item">
+                    <div>
+                        <strong>${item.result}</strong><br>
+                        ${item.region} | ${item.date}<br>
+                        Risk: ${item.risk}%
+                    </div>
+                    <div>
+                        <button class="share-btn" onclick="shareHistoryItem(${index})">📤</button>
+                        <button class="delete-btn" onclick="deleteHistoryItem(${index})">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function deleteHistoryItem(index) {
+            predictionHistory.splice(index, 1);
+            localStorage.setItem('weatherHistory', JSON.stringify(predictionHistory));
+            displayHistory();
+        }
+        
+        function clearHistory() {
+            if (confirm('Delete all prediction history?')) {
+                predictionHistory = [];
+                localStorage.setItem('weatherHistory', JSON.stringify(predictionHistory));
+                displayHistory();
+            }
+        }
+        
+        function shareResult() {
+            const resultDiv = document.getElementById('result');
+            const resultText = resultDiv.innerText;
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Extreme Weather Prediction',
+                    text: resultText,
+                }).catch(() => alert('Share cancelled'));
+            } else {
+                alert('Share not supported. Copy this: ' + resultText);
+            }
+        }
+        
+        function shareHistoryItem(index) {
+            const item = predictionHistory[index];
+            const shareText = `🌍 Extreme Weather Prediction\nLocation: ${item.region}\nDate: ${item.date}\nResult: ${item.result}\nRisk: ${item.risk}%\nConfidence: ${item.confidence}%`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Weather Prediction',
+                    text: shareText,
+                }).catch(() => alert('Share cancelled'));
+            } else {
+                alert(shareText);
+            }
+        }
+        
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            const btn = document.querySelector('.dark-toggle');
+            if (document.body.classList.contains('dark-mode')) {
+                btn.innerHTML = '☀️ Light';
+                localStorage.setItem('darkMode', 'enabled');
+            } else {
+                btn.innerHTML = '🌙 Dark';
+                localStorage.setItem('darkMode', 'disabled');
+            }
+        }
+        
+        // Load dark mode preference
+        if (localStorage.getItem('darkMode') === 'enabled') {
+            document.body.classList.add('dark-mode');
+            document.querySelector('.dark-toggle').innerHTML = '☀️ Light';
+        }
+        
+        function updateRiskMeter(risk) {
+            const meterDiv = document.getElementById('riskMeter');
+            const meterFill = document.getElementById('meterFill');
+            const riskLabel = document.getElementById('riskLabel');
+            
+            meterDiv.style.display = 'block';
+            
+            let level, colorClass;
+            if (risk <= 30) {
+                level = 'Low Risk';
+                colorClass = 'low';
+            } else if (risk <= 60) {
+                level = 'Moderate Risk';
+                colorClass = 'moderate';
+            } else if (risk <= 80) {
+                level = 'High Risk';
+                colorClass = 'high';
+            } else {
+                level = 'Extreme Risk!';
+                colorClass = 'extreme';
+            }
+            
+            meterFill.className = `meter-fill ${colorClass}`;
+            meterFill.style.width = `${risk}%`;
+            riskLabel.innerHTML = `<strong>${level}</strong> - ${risk}%`;
+        }
+        
+        function predict() {
+            const year = parseInt(document.getElementById('year').value);
+            const month = parseInt(document.getElementById('month').value);
+            const region = document.getElementById('region').value;
+            const temp = parseFloat(document.getElementById('temp').value);
+            const precip = parseFloat(document.getElementById('precip').value);
+            const humidity = parseFloat(document.getElementById('humidity').value);
+            const wind = parseFloat(document.getElementById('wind').value);
+            const risk = parseFloat(document.getElementById('risk').value);
+            
+            // Region risk multipliers
+            const regionRisk = {
+                'Africa': 1.35, 'Asia': 1.45, 'Europe': 0.75,
+                'North America': 1.25, 'South America': 1.15,
+                'Australia': 1.40, 'Antarctica': 0.55
+            };
+            
+            let probability = 0;
+            probability += Math.min(temp / 3.5 * 40, 40);
+            
+            let precipContribution;
+            if (precip > 150) {
+                precipContribution = Math.min((precip - 150) / 150 * 25 + 15, 30);
+            } else if (precip < 20) {
+                precipContribution = Math.min((20 - precip) / 20 * 20, 20);
+            } else {
+                precipContribution = Math.min(precip / 150 * 15, 15);
+            }
+            probability += precipContribution;
+            
+            probability += Math.min(wind / 150 * 25, 25);
+            
+            let humidityContribution;
+            if (humidity > 80 && temp > 1.5) {
+                humidityContribution = Math.min((humidity - 80) / 20 * 10 + 10, 15);
+            } else {
+                humidityContribution = Math.min(humidity / 100 * 10, 10);
+            }
+            probability += humidityContribution;
+            
+            probability += risk / 100 * 20;
+            probability *= regionRisk[region];
+            probability += Math.max(0, (year - 2000) / 25 * 15);
+            
+            let seasonalAdjustment = 0;
+            if (region === 'Asia' && (month >= 6 && month <= 9)) seasonalAdjustment = 10;
+            else if (region === 'North America' && (month >= 6 && month <= 11)) seasonalAdjustment = 8;
+            else if (region === 'Australia' && (month >= 12 || month <= 2)) seasonalAdjustment = 12;
+            else if (region === 'Africa' && (month >= 3 && month <= 5)) seasonalAdjustment = 8;
+            probability += seasonalAdjustment;
+            
+            probability = Math.min(Math.max(Math.round(probability), 0), 100);
+            
+            // Update risk meter
+            updateRiskMeter(probability);
+            
+            const isExtreme = probability > 50;
+            const normalProbability = 100 - probability;
+            
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 
+                               'July', 'August', 'September', 'October', 'November', 'December'];
+            const monthName = monthNames[month - 1] || month;
+            
+            const regionEmojis = {
+                'Africa': '🌍', 'Asia': '🌏', 'Europe': '🇪🇺',
+                'North America': '🌎', 'South America': '🌎',
+                'Australia': '🇦🇺', 'Antarctica': '❄️'
+            };
+            
+            const resultDiv = document.getElementById('result');
+            const shareGroup = document.getElementById('shareGroup');
+            
+            // Save to history
+            const historyEntry = {
+                region: region,
+                date: `${monthName} ${year}`,
+                result: isExtreme ? 'EXTREME EVENT' : 'NORMAL',
+                risk: probability,
+                confidence: isExtreme ? probability : normalProbability
+            };
+            saveToHistory(historyEntry);
+            
+            if (isExtreme) {
+                resultDiv.className = 'result-box extreme';
+                resultDiv.innerHTML = `
+                    <div class="icon">⚠️🌊🔥</div>
+                    <div class="message">EXTREME WEATHER EVENT LIKELY</div>
+                    <div class="confidence">${probability}%</div>
+                    <div>chance of extreme weather event</div>
+                    <div class="advice">
+                        <strong>🚨 URGENT RECOMMENDATIONS:</strong><br>
+                        • Monitor local weather alerts immediately<br>
+                        • Prepare emergency kit (water, food, medicine)<br>
+                        • Secure outdoor items and stay indoors<br>
+                        • Follow evacuation orders if issued
+                    </div>
+                    <div class="summary">
+                        ${regionEmojis[region]} ${region} | 📅 ${monthName} ${year}<br>
+                        🌡️ ${temp}°C anomaly | 💧 ${precip}mm rain<br>
+                        💨 ${humidity}% humidity | 🌬️ ${wind} km/h wind
+                    </div>
+                `;
+            } else {
+                resultDiv.className = 'result-box normal';
+                resultDiv.innerHTML = `
+                    <div class="icon">✅🌤️</div>
+                    <div class="message">NO EXTREME WEATHER EVENT EXPECTED</div>
+                    <div class="confidence">${normalProbability}%</div>
+                    <div>chance of normal conditions</div>
+                    <div class="advice">
+                        <strong>ℹ️ RECOMMENDATIONS:</strong><br>
+                        • Normal weather conditions expected<br>
+                        • Stay informed about regular weather updates<br>
+                        • Continue with normal daily activities
+                    </div>
+                    <div class="summary">
+                        ${regionEmojis[region]} ${region} | 📅 ${monthName} ${year}<br>
+                        🌡️ ${temp}°C anomaly | 💧 ${precip}mm rain<br>
+                        💨 ${humidity}% humidity | 🌬️ ${wind} km/h wind
+                    </div>
+                `;
+            }
+            
+            shareGroup.style.display = 'flex';
+        }
+        
+        // Initial load
+        loadHistory();
+    </script>
+</body>
+</html>

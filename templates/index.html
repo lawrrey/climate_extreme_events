@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Extreme Weather Predictor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+        }
+        
+        .info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .info h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        @media (max-width: 500px) {
+            .row {
+                grid-template-columns: 1fr;
+            }
+            .container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌍 Extreme Weather Predictor</h1>
+        <div class="subtitle">AI-powered climate risk assessment</div>
+        
+        <form action="/predict" method="POST">
+            <div class="row">
+                <div class="form-group">
+                    <label>📅 Year (2000-2025)</label>
+                    <input type="number" name="year" required min="2000" max="2025" value="2024">
+                </div>
+                
+                <div class="form-group">
+                    <label>📆 Month (1-12)</label>
+                    <input type="number" name="month" required min="1" max="12" value="7">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>🌍 Region</label>
+                <select name="region" required>
+                    <option value="Africa">Africa</option>
+                    <option value="Asia">Asia</option>
+                    <option value="Europe">Europe</option>
+                    <option value="North America">North America</option>
+                    <option value="South America">South America</option>
+                    <option value="Australia">Australia</option>
+                    <option value="Antarctica">Antarctica</option>
+                </select>
+            </div>
+            
+            <div class="row">
+                <div class="form-group">
+                    <label>🌡️ Temperature Anomaly (°C)</label>
+                    <input type="number" step="0.1" name="temp_anomaly" required value="1.5" placeholder="0-3">
+                </div>
+                
+                <div class="form-group">
+                    <label>💧 Precipitation (mm)</label>
+                    <input type="number" step="0.1" name="precipitation" required value="100" placeholder="0-300">
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="form-group">
+                    <label>💨 Humidity (%)</label>
+                    <input type="number" step="0.1" name="humidity" required value="65" placeholder="0-100">
+                </div>
+                
+                <div class="form-group">
+                    <label>🌬️ Wind Speed (km/h)</label>
+                    <input type="number" step="0.1" name="wind_speed" required value="30" placeholder="0-150">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>⚠️ Risk Score (0-100)</label>
+                <input type="number" step="0.1" name="risk_score" required value="50" placeholder="0-100">
+            </div>
+            
+            <button type="submit">🔮 Predict Extreme Weather</button>
+        </form>
+        
+        <div class="info">
+            <h3>ℹ️ How to use:</h3>
+            <p>Enter weather conditions for any location and date. Higher temperature anomalies, heavy precipitation, strong winds, and high humidity increase extreme event risk.</p>
+            <br>
+            <h3>📊 Understanding Risk Score:</h3>
+            <p><strong>0-30:</strong> Low risk | <strong>31-60:</strong> Moderate risk | <strong>61-80:</strong> High risk | <strong>81-100:</strong> Extreme risk</p>
+        </div>
+    </div>
+</body>
+</html>
